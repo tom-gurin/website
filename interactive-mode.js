@@ -1,3 +1,59 @@
+// ---- Threshold slider (shared by every page) ----
+// The value is saved in localStorage so it carries over between pages.
+// Until the visitor moves the slider, each page uses its own default (see thresholdFor).
+// The slider is inverted: left = threshold 1.0, right = threshold 0.5,
+// so the bar fills up as the threshold goes down.
+const THRESH_KEY = 'threshold';
+let threshold = null;
+
+function loadSavedThreshold() {
+    try {
+        const saved = parseFloat(localStorage.getItem(THRESH_KEY));
+        if (!isNaN(saved)) threshold = saved;
+    } catch (e) {}
+}
+
+const threshControl = document.createElement('div');
+threshControl.id = 'threshControl';
+const threshSlider = document.createElement('input');
+threshSlider.type = 'range';
+threshSlider.id = 'threshSlider';
+threshSlider.setAttribute('aria-label', 'Threshold');
+threshSlider.min = '0.5';
+threshSlider.max = '1.1';
+threshSlider.step = '0.01';
+threshControl.appendChild(threshSlider);
+btn.insertAdjacentElement('afterend', threshControl);
+
+function syncThreshSlider() {
+    if (threshold !== null) threshSlider.value = (1.5 - threshold).toFixed(2);
+}
+
+threshSlider.addEventListener('input', () => {
+    threshold = 1.5 - parseFloat(threshSlider.value);
+    try { localStorage.setItem(THRESH_KEY, threshold); } catch (e) {}
+});
+
+// Pick up changes made on another page: when returning with the back button
+// (page restored from cache) or when another open tab moves its slider.
+window.addEventListener('pageshow', (e) => {
+    if (e.persisted) { loadSavedThreshold(); syncThreshSlider(); }
+});
+window.addEventListener('storage', (e) => {
+    if (e.key === THRESH_KEY) { loadSavedThreshold(); syncThreshSlider(); }
+});
+
+loadSavedThreshold();
+syncThreshSlider();
+
+// Use in Hydra code as .thresh(thresholdFor(.7)), where .7 is this page's
+// default when the visitor hasn't set a value yet.
+function thresholdFor(pageDefault) {
+    if (threshold === null) threshold = pageDefault;
+    syncThreshSlider();
+    return () => threshold;
+}
+
 function enableInteractiveMode() {
             localStorage.setItem('camModeActive', 'true');
             camVideo = document.createElement("video");
