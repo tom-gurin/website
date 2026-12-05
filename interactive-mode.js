@@ -20,7 +20,7 @@ threshSlider.type = 'range';
 threshSlider.id = 'threshSlider';
 threshSlider.setAttribute('aria-label', 'Threshold');
 threshSlider.min = '0.5';
-threshSlider.max = '1.1';
+threshSlider.max = '1.0';
 threshSlider.step = '0.01';
 threshControl.appendChild(threshSlider);
 btn.insertAdjacentElement('afterend', threshControl);
