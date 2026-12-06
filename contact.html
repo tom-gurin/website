@@ -11,7 +11,7 @@
 
 </head>
 <body>
-    <button id="interactiveBtn">[Enter Cam Mode]</button>
+    <button id="interactiveBtn">[Use Webcam]</button>
     <canvas id="myCanvas" style="z-index:0"></canvas>
     <div id="menu-container"></div>
     <script src="menu.js"></script>
@@ -68,7 +68,8 @@
             c.fillText("thomas.gurin[at]gmail.com", 1000, 1200);
             src(s1)
             .scale(.85)
-            .pixelate(() => 1/(Math.sin(time*time) + (time/12) * Math.tan(Math.tan((5*time*time)/2) / (Math.cos(7*time) + 1/2)) + (time/6) * Math.tan(Math.sin(4*time) * Math.cos(3*time) + 1/10) * Math.sin(6*time))*800, 384)
+            .pixelate(() => interactiveOn? 1/(Math.sin(time*time) + (time/12) * Math.tan(Math.tan((5*time*time)/2) / (Math.cos(7*time) + 1/2)) + (time/6) * Math.tan(Math.sin(4*time) * Math.cos(3*time) + 1/10) * Math.sin(6*time))*800 : 4000,
+                      () => interactiveOn ? 384 : 4000)
 
        //     .modulate(o1,.002)
             .out(o2)

@@ -1,17 +1,39 @@
-// Threshold slider
-// left = threshold 1.05 (no pass through), right = threshold 0.5. Bar fills up as the threshold goes down.
+// Interactive toggle + threshold slider
+// The OFF/ON toggle sits at the top right. OFF = threshold 1.1 (no pass through)
+// and hides the cam button and slider. ON shows them and uses the slider value
+// (default 0.89). Slider: left = threshold 1.0, right = threshold 0.5.
 const THRESH_KEY = 'threshold';
-// Where the slider sits before a page's Hydra code calls thresholdFor(), so it
-// doesn't jump on load. Keep in step with the pageDefault the pages pass.
-const INITIAL_THRESHOLD = 1.0;
-let threshold = null;
+const TOGGLE_KEY = 'interactiveOn';
+const OFF_THRESHOLD = 1.1;
+const ON_DEFAULT_THRESHOLD = 0.89;
 
-function loadSavedThreshold() {
+let interactiveOn = false;
+let userThreshold = ON_DEFAULT_THRESHOLD;
+// Effective threshold read by the Hydra code.
+let threshold = OFF_THRESHOLD;
+
+function loadSavedState() {
     try {
         const saved = parseFloat(localStorage.getItem(THRESH_KEY));
-        if (!isNaN(saved)) threshold = saved;
+        userThreshold = isNaN(saved) ? ON_DEFAULT_THRESHOLD : saved;
+        interactiveOn = localStorage.getItem(TOGGLE_KEY) === 'true';
     } catch (e) {}
 }
+
+// Build the controls: toggle on top, cam button + slider in a panel below.
+const interactiveControls = document.createElement('div');
+interactiveControls.id = 'interactiveControls';
+btn.insertAdjacentElement('beforebegin', interactiveControls);
+
+const interactiveToggle = document.createElement('button');
+interactiveToggle.id = 'interactiveToggle';
+interactiveToggle.setAttribute('aria-label', 'Interactive mode');
+interactiveToggle.innerHTML = '<span class="off">OFF</span>/<span class="on">ON</span>';
+interactiveControls.appendChild(interactiveToggle);
+
+const interactivePanel = document.createElement('div');
+interactivePanel.id = 'interactivePanel';
+interactiveControls.appendChild(interactivePanel);
 
 const threshControl = document.createElement('div');
 threshControl.id = 'threshControl';
@@ -19,39 +41,50 @@ const threshSlider = document.createElement('input');
 threshSlider.type = 'range';
 threshSlider.id = 'threshSlider';
 threshSlider.setAttribute('aria-label', 'Threshold');
-threshSlider.min = '0.45';
+threshSlider.min = '0.5';
 threshSlider.max = '1.0';
 threshSlider.step = '0.01';
-threshSlider.value = (1.5 - INITIAL_THRESHOLD).toFixed(2);
 threshControl.appendChild(threshSlider);
-btn.insertAdjacentElement('afterend', threshControl);
+interactivePanel.appendChild(threshControl);
+interactivePanel.appendChild(btn);
 
-function syncThreshSlider() {
-    if (threshold !== null) threshSlider.value = (1.5 - threshold).toFixed(2);
+function applyState() {
+    threshold = interactiveOn ? userThreshold : OFF_THRESHOLD;
+    threshSlider.value = (1.5 - userThreshold).toFixed(2);
+    interactiveToggle.classList.toggle('on', interactiveOn);
+    interactiveToggle.setAttribute('aria-pressed', interactiveOn);
+    interactivePanel.hidden = !interactiveOn;
 }
 
 threshSlider.addEventListener('input', () => {
-    threshold = 1.5 - parseFloat(threshSlider.value);
-    try { localStorage.setItem(THRESH_KEY, threshold); } catch (e) {}
+    userThreshold = 1.5 - parseFloat(threshSlider.value);
+    try { localStorage.setItem(THRESH_KEY, userThreshold); } catch (e) {}
+    applyState();
+});
+
+interactiveToggle.addEventListener('click', () => {
+    interactiveOn = !interactiveOn;
+    try { localStorage.setItem(TOGGLE_KEY, interactiveOn); } catch (e) {}
+    // Turning interactive mode off also leaves cam mode.
+    if (!interactiveOn && interactiveMode) disableInteractiveMode();
+    applyState();
 });
 
 // Pick up changes made on another page: when returning with the back button
-// (page restored from cache) or when another open tab moves its slider.
+// (page restored from cache) or when another open tab changes the controls.
 window.addEventListener('pageshow', (e) => {
-    if (e.persisted) { loadSavedThreshold(); syncThreshSlider(); }
+    if (e.persisted) { loadSavedState(); applyState(); }
 });
 window.addEventListener('storage', (e) => {
-    if (e.key === THRESH_KEY) { loadSavedThreshold(); syncThreshSlider(); }
+    if (e.key === THRESH_KEY || e.key === TOGGLE_KEY) { loadSavedState(); applyState(); }
 });
 
-loadSavedThreshold();
-syncThreshSlider();
+loadSavedState();
+applyState();
 
-// Use in Hydra code as .thresh(thresholdFor(.7)), where .7 is this page's
-// default when the visitor hasn't set a value yet.
+// Use in Hydra code as .thresh(thresholdFor(.7)). The argument is kept for
+// compatibility but no longer used: the toggle and slider decide the value.
 function thresholdFor(pageDefault) {
-    if (threshold === null) threshold = pageDefault;
-    syncThreshSlider();
     return () => threshold;
 }
 
@@ -72,7 +105,7 @@ function enableInteractiveMode() {
                         camVideo.play();
                         s0.init({ src: camVideo });
                         console.log("Camera initialized in Hydra.");
-                        btn.textContent = "[Exit Cam Mode]";
+                        btn.textContent = "[Stop Webcam]";
                         btn.classList.add("active");
                         interactiveMode = true;
                     };
@@ -81,7 +114,7 @@ function enableInteractiveMode() {
                     console.warn("Camera not available:", err);
                     btn.textContent = "[Camera Not Available]";
                     setTimeout(() => {
-                        btn.textContent = "[Enter Cam Mode]";
+                        btn.textContent = "[Use Webcam]";
                     }, 2000);
                 });
         }
@@ -104,7 +137,7 @@ function enableInteractiveMode() {
                 s0.initVideo("https://upload.wikimedia.org/wikipedia/commons/6/6b/Dieta_digital_pode_ser_sa%C3%ADda_para_uso_seguro_da_internet%2C_diz_diretor_da_Safernet.webm");
             }
 
-            btn.textContent = "[Enter Cam Mode]";
+            btn.textContent = "[Use Webcam]";
             btn.classList.remove("active");
             interactiveMode = false;
             console.log("Interactive mode disabled.");
@@ -123,7 +156,7 @@ function enableInteractiveMode() {
             initHydra();
             
             // Auto-enable cam mode if it was active
-            if (localStorage.getItem('camModeActive') === 'true') {
+            if (interactiveOn && localStorage.getItem('camModeActive') === 'true') {
                 enableInteractiveMode();
             }
         };

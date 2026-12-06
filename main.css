@@ -242,12 +242,56 @@ a:active {
     left: 0;
 }
 
-#interactiveBtn {
+#interactiveControls {
     position: fixed;
-    top: 50px;
-    right: 50px;
+    top: 20px;
+    right: 55px;
     z-index: 100;
-    padding: 12px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+#interactivePanel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+#interactivePanel[hidden] {
+    display: none;
+}
+
+#interactiveToggle {
+    padding: 6px 12px;
+    background: rgba(255,255,255,0.9);
+    color: grey;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: Inconsolata, Arial;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+#interactiveToggle:hover {
+    background: rgba(255,255,255,1);
+}
+
+#interactiveToggle .off,
+#interactiveToggle.on .on {
+    color: black;
+}
+
+#interactiveToggle.on .off,
+#interactiveToggle .on {
+    color: lightgrey;
+}
+
+#interactiveBtn {
+    padding: 4px 12px;
     background: rgba(255,255,255,0.9);
     color: black;
     border: none;
@@ -269,10 +313,6 @@ a:active {
 }
 
 #threshControl {
-    position: fixed;
-    top: 95px;
-    right: 50px;
-    z-index: 100;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -292,19 +332,32 @@ a:active {
 }
 
 @media (max-width: 768px) {
-    #threshControl {
+    #interactiveControls {
         position: relative;
         top: auto;
         right: auto;
         float: right;
         clear: right;
-        margin: 45px 20px -70px 0;
+        margin: 20px 20px -60px 0;  /* Negative bottom margin to pull content up */
+        gap: 4px;
+    }
+
+    #interactivePanel {
+        gap: 4px;
+    }
+
+    #interactiveToggle {
+        padding: 4px 8px;
+        font-size: 18px;
+    }
+
+    #threshControl {
         padding: 4px 4px;
         font-size: 14px;
     }
 
         #threshSlider {
-            width: 70px;
+            width: 110px;
     }
 }
 
@@ -390,13 +443,6 @@ a:active {
     }
 
     #interactiveBtn {
-        position: relative;
-        top: auto;
-        right: auto;
-        float: right;
-        margin: 20px 20px -60px 0;  /* Negative bottom margin to pull content up */
-        clear: right;
-        z-index: 100;
         padding: 4px 8px;
         background: rgba(255,255,255,0.9);
         color: black;
@@ -405,7 +451,7 @@ a:active {
         cursor: pointer;
         font-family: Inconsolata, Arial;
         font-size: 18px;
-        font-weight: normal;
+        font-weight: bold;
         transition: background 0.3s;
         line-height: .7;
     }
