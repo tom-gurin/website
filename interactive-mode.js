@@ -1,7 +1,5 @@
 // Threshold slider
-// Value saved in localStorage so it carries over between pages.
-// Until the visitor moves the slider, each page uses its own default (see thresholdFor).
-// The slider is inverted: left = threshold 1.05 (no pass through), right = threshold 0.5, so the bar fills up as the threshold goes down.
+// left = threshold 1.05 (no pass through), right = threshold 0.5. Bar fills up as the threshold goes down.
 const THRESH_KEY = 'threshold';
 let threshold = null;
 

@@ -51,8 +51,9 @@
             }
             
             // Hydra visual code
+            thresholdFor(1.0)
             src(s0)
-            .thresh(thresholdFor(.7))
+            .thresh(() => threshold * 1.1)
             .luma(.125)
             .blend(o0, 0.01)
             .pixelate(() => Math.cos((time-30)*.02)*500,() => Math.tan((time-30)*.0001)*1000)
@@ -65,7 +66,7 @@
           
             src(s0)
             .scrollX(-.6,0)
-            .thresh(() => threshold)
+            .thresh(() => (threshold * 1.0))
             .pixelate(100, 50)
             .modulate(o3, 0.03)
             .invert(1)   
