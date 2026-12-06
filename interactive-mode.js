@@ -1,8 +1,7 @@
-// ---- Threshold slider (shared by every page) ----
-// The value is saved in localStorage so it carries over between pages.
+// Threshold slider
+// Value saved in localStorage so it carries over between pages.
 // Until the visitor moves the slider, each page uses its own default (see thresholdFor).
-// The slider is inverted: left = threshold 1.0, right = threshold 0.5,
-// so the bar fills up as the threshold goes down.
+// The slider is inverted: left = threshold 1.05 (no pass through), right = threshold 0.5, so the bar fills up as the threshold goes down.
 const THRESH_KEY = 'threshold';
 let threshold = null;
 
@@ -19,7 +18,7 @@ const threshSlider = document.createElement('input');
 threshSlider.type = 'range';
 threshSlider.id = 'threshSlider';
 threshSlider.setAttribute('aria-label', 'Threshold');
-threshSlider.min = '0.5';
+threshSlider.min = '0.45';
 threshSlider.max = '1.0';
 threshSlider.step = '0.01';
 threshControl.appendChild(threshSlider);
