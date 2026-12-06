@@ -1,6 +1,9 @@
 // Threshold slider
 // left = threshold 1.05 (no pass through), right = threshold 0.5. Bar fills up as the threshold goes down.
 const THRESH_KEY = 'threshold';
+// Where the slider sits before a page's Hydra code calls thresholdFor(), so it
+// doesn't jump on load. Keep in step with the pageDefault the pages pass.
+const INITIAL_THRESHOLD = 1.0;
 let threshold = null;
 
 function loadSavedThreshold() {
@@ -19,6 +22,7 @@ threshSlider.setAttribute('aria-label', 'Threshold');
 threshSlider.min = '0.45';
 threshSlider.max = '1.0';
 threshSlider.step = '0.01';
+threshSlider.value = (1.5 - INITIAL_THRESHOLD).toFixed(2);
 threshControl.appendChild(threshSlider);
 btn.insertAdjacentElement('afterend', threshControl);
 
